@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Translate App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(to right, #4e54c8, #8f94fb);
+    }
+    .container {
+      background: linear-gradient(to right, #ff00cc, #333399);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0px 5px 20px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 500px;
+      color: white;
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    textarea {
+      flex: 1;
+      height: 100px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      resize: none;
+      outline: none;
+    }
+    select {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+    button {
+      background: #0066ff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #0044cc;
+    }
+    .speak-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 20px;
+      color: #444;
+      margin-left: -35px;
+      margin-top: 70px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Translate App</h2>
+    <div class="row">
+      <textarea id="inputText" placeholder="Matnni kiriting..."></textarea>
+      <button class="speak-btn" onclick="speakText('inputText')">🔊</button>
+      <textarea id="outputText" placeholder="Tarjima natijasi..."></textarea>
+      <button class="speak-btn" onclick="speakText('outputText')">🔊</button>
+    </div>
+    <div class="row">
+      <select id="fromLang">
+        <option value="uz">Uzbek</option>
+        <option value="en">English</option>
+        <option value="ru">Russian</option>
+        <option value="af">Afrikaans</option>
+      </select>
+      <select id="toLang">
+        <option value="en">English</option>
+        <option value="uz">Uzbek</option>
+        <option value="ru">Russian</option>
+        <option value="af">Afrikaans</option>
+      </select>
+    </div>
+    <button onclick="translateText()">Tarjima qilish</button>
+  </div>
+
+  <script>
+    async function translateText() {
+      const inputText = document.getElementById("inputText").value;
+      const fromLang = document.getElementById("fromLang").value;
+      const toLang = document.getElementById("toLang").value;
+
+      if (!inputText) {
+        alert("Matn kiriting!");
+        return;
+      }
+
+      try {
+        let res = await fetch(
+          `https://api.mymemory.translated.net/get?q=${inputText}&langpair=${fromLang}|${toLang}`
+        );
+        let data = await res.json();
+        document.getElementById("outputText").value = data.responseData.translatedText;
+      } catch (err) {
+        alert("Xatolik yuz berdi!");
+      }
+    }
+
+    function speakText(id) {
+      let text = document.getElementById(id).value;
+      let utterance = new SpeechSynthesisUtterance(text);
+      speechSynthesis.speak(utterance);
+    }
+  </script>
+</body>
+</html>
